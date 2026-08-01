@@ -1,0 +1,80 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-paper text-ink font-body antialiased;
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    rgba(33, 27, 21, 0.06) 1px,
+    transparent 0
+  );
+  background-size: 22px 22px;
+}
+
+::selection {
+  @apply bg-mango-300/60;
+}
+
+/* Ticket / stub motif used across cart, checkout & order tracking */
+.ticket {
+  position: relative;
+  background: theme("colors.paper.DEFAULT");
+  border: 1px solid theme("colors.ink.DEFAULT" / 12%);
+  border-radius: 1.25rem;
+}
+.ticket::before,
+.ticket::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  background: theme("colors.paper.dim");
+  border: 1px solid theme("colors.ink.DEFAULT" / 12%);
+  border-radius: 9999px;
+  transform: translateY(-50%);
+}
+.ticket::before {
+  left: -11px;
+}
+.ticket::after {
+  right: -11px;
+}
+.ticket-perforation {
+  border-top: 2px dashed theme("colors.ink.DEFAULT" / 15%);
+}
+
+/* Focus visibility for accessibility */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid theme("colors.mango.500");
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
