@@ -1,109 +1,311 @@
-# Mesho — QR Restaurant Ordering (React Frontend)
+# Spice — QR Restaurant Management System (React Frontend)
 
-A React frontend for the QR-based restaurant management system, built to sit in
-front of the planned Laravel REST API. It currently runs entirely on **dummy
-data** (`src/data/dummyData.js`) behind a mock API layer (`src/api/mockApi.js`)
-that mirrors the real endpoints, so wiring up the real backend later is a
-drop-in swap rather than a rewrite.
+A modern React frontend for **Spice**, a QR-based restaurant management system designed for digital menu browsing, table ordering, payment workflows, kitchen operations, and restaurant administration.
 
-## Stack
+This frontend is built as a standalone application that communicates with a planned **Laravel REST API backend**. Currently, it operates using a mock API layer (`src/api/mockApi.js`) with local development data (`src/data/dummyData.js`) that follows the same structure as the upcoming backend endpoints, allowing a smooth transition to the production API without major frontend changes.
 
-- React 18 + Vite
+---
+
+## Features
+
+### Customer Experience
+
+- Scan table QR code to access digital menu
+- Browse categories and menu items
+- Add items to cart
+- Place orders without customer registration
+- Track order status
+- Support online payment and waiter payment requests
+
+### Restaurant Management
+
+- Admin dashboard
+- Menu and category management
+- Table management
+- QR code generation
+- Order management
+- Payment tracking
+- Staff management
+- Reports overview
+
+### Staff Operations
+
+- Waiter dashboard for payment confirmation
+- Kitchen Display System (KDS)
+- Order status workflow:
+
+```
+Waiting Payment
+        ↓
+Kitchen Received
+        ↓
+Preparing
+        ↓
+Ready
+        ↓
+Served
+```
+
+### Additional Features
+
+- English / Bengali language support
+- Responsive design
+- Role-based dashboards
+- Toast notifications
+- QR code generation
+
+---
+
+## Tech Stack
+
+- React 18
+- Vite
 - React Router v6
-- Tailwind CSS (custom design tokens — see `tailwind.config.js`)
-- Context API for state (cart, auth/role, language) — no Redux needed at this scale
-- `react-hot-toast` for notifications
-- `qrcode.react` for generating real, scannable table QR codes
-- `lucide-react` for icons
+- Tailwind CSS
+- Context API (Cart, Authentication, Language state)
+- Axios (planned API integration)
+- react-hot-toast
+- qrcode.react
+- lucide-react
 
-## Getting started
+---
 
-Requires Node 18+ (tested with Node 22 in this environment; your Node 24 /
-npm 11 will work fine too).
+## Getting Started
+
+### Prerequisites
+
+- Node.js 18+
+
+(Tested with Node.js 22)
+
+### Installation
 
 ```bash
+git clone https://github.com/DipSarker/spice-frontend.git
+
+cd spice-frontend
+
 npm install
+```
+
+### Run Development Server
+
+```bash
 npm run dev
 ```
 
-Open the printed local URL (default `http://localhost:5173`). You'll land on
-a role picker — pick **Customer**, **Admin**, **Waiter**, or **Kitchen** to
-preview that dashboard. This screen stands in for (a) a customer scanning a
-table QR code, and (b) staff logging in via Sanctum — replace it with real
-auth when the backend is ready.
+Open the displayed local URL:
 
-```bash
-npm run build      # production build to dist/
-npm run preview    # preview the production build locally
+```
+http://localhost:5173
 ```
 
-## Project structure
+The application currently starts with a role selection screen where you can preview:
+
+- Customer
+- Admin
+- Waiter
+- Kitchen
+
+This simulates QR scanning and staff authentication before Laravel Sanctum integration.
+
+---
+
+## Production Build
+
+Create an optimized production build:
+
+```bash
+npm run build
+```
+
+Preview the production build locally:
+
+```bash
+npm run preview
+```
+
+---
+
+## Project Structure
 
 ```
 src/
-  api/mockApi.js         # Mock REST client — swap internals for axios calls to Laravel
-  data/dummyData.js       # ALL dummy data lives here (categories, menu, tables, staff, orders…)
-  i18n/                   # Language system (English + Bengali out of the box)
-  context/                # CartContext (per-table, session-scoped) + AuthContext (role)
-  layouts/                # CustomerLayout, AdminLayout, WaiterLayout, KitchenLayout
-  pages/customer/         # Menu, Cart, Checkout, Order tracking
-  pages/admin/            # Dashboard, Categories, Menu items, Tables, QR codes,
-                           # Orders, Payments, Staff, Reports, Settings
-  pages/waiter/           # Dashboard, Payment requests, Active tables
-  pages/kitchen/          # Kitchen display (New / Preparing / Ready columns)
-  components/             # Shared + role-specific UI pieces
-  utils/                  # formatCurrency, timeAgo, order-status helpers
+│
+├── api/
+│   └── mockApi.js              # Mock REST API layer (replace with Laravel API calls)
+│
+├── data/
+│   └── dummyData.js            # Development data for menus, tables, orders, staff
+│
+├── i18n/
+│   └── translations.js          # English and Bengali translations
+│
+├── context/
+│   ├── CartContext.jsx          # Cart state management
+│   ├── AuthContext.jsx          # Authentication and role handling
+│   └── LanguageContext.jsx     # Language management
+│
+├── layouts/
+│   ├── CustomerLayout.jsx
+│   ├── AdminLayout.jsx
+│   ├── WaiterLayout.jsx
+│   └── KitchenLayout.jsx
+│
+├── pages/
+│   ├── customer/
+│   │   ├── Menu
+│   │   ├── Cart
+│   │   ├── Checkout
+│   │   └── Order Tracking
+│   │
+│   ├── admin/
+│   │   ├── Dashboard
+│   │   ├── Menu Management
+│   │   ├── Table Management
+│   │   ├── QR Management
+│   │   ├── Orders
+│   │   ├── Payments
+│   │   └── Reports
+│   │
+│   ├── waiter/
+│   │   └── Payment Requests
+│   │
+│   └── kitchen/
+│       └── Kitchen Display System
+│
+├── components/
+│   └── Shared and reusable UI components
+│
+└── utils/
+    ├── Currency formatting
+    ├── Date helpers
+    └── Order status utilities
 ```
 
-## How the business workflow is modeled
+---
 
-- Visiting `/menu/table/:table` simulates scanning a table's QR code — no
-  login required, exactly like the spec.
-- An order is created in `waiting_payment` status and is **never** shown to
-  the kitchen until payment is confirmed:
-  - **Pay online** → `orderApi.payOnline()` simulates a successful gateway
-    callback and immediately flips the order to `kitchen_received`.
-  - **Pay to waiter** → `orderApi.requestWaiter()` creates a pending call;
-    only `waiterApi.confirmPayment()` (from the Waiter dashboard) moves the
-    order into `kitchen_received`.
-- The customer's order-tracking page polls the mock API every few seconds,
-  standing in for a Laravel Reverb/Echo broadcast of `order.status.updated`.
-  Because the mock "database" lives in memory for the browser tab, you can
-  open the Kitchen or Waiter dashboard in another tab of the same session and
-  watch the customer's tracking page update as you advance the order.
-- Kitchen staff advance orders `kitchen_received → preparing → ready → served`
-  from a three-column display, matching the "Kitchen: New Orders / Preparing /
-  Ready Orders" module list in the brief.
+## Application Workflow
 
-## Language switching
+### Customer Ordering Flow
 
-The globe icon in the header (customer app and every staff dashboard) toggles
-between English and Bengali (বাংলা). Translations live in
-`src/i18n/translations.js` as a flat dictionary — add a new locale by adding a
-key there and to `LANGUAGES` in `src/i18n/LanguageContext.jsx`. The selection
-is remembered in `localStorage` across visits.
+1. Customer scans table QR code.
+2. System opens the table-specific menu.
+3. Customer selects food items.
+4. Customer places an order.
+5. Order enters:
 
-## Wiring up the real Laravel API
+```
+waiting_payment
+```
 
-Every function in `src/api/mockApi.js` is written with the same signature and
-return shape the real endpoints from the spec would have
-(`GET /api/menu/{table}`, `POST /api/orders`, `POST /api/payments/online`,
-`POST /api/payments/request-waiter`, `POST /api/payments/confirm`,
-`PUT /api/orders/{id}/status`, …). To connect the real backend:
+6. Payment confirmation moves the order to:
 
-1. Add an `axios` instance (base URL, Sanctum cookie/token handling).
-2. Replace each function body with the matching `axios` call.
-3. Leave the call sites in components untouched — they already await these
-   functions and expect the same shapes.
-4. Swap the polling in `OrderTrackingPage`, `WaiterDashboard`, and
-   `KitchenDisplay` for Laravel Echo channel subscriptions when Reverb is
-   wired up.
+```
+kitchen_received
+```
 
-## Notes
+7. Kitchen staff process the order.
+8. Customer tracks order progress.
 
-- Cart contents are stored in `sessionStorage`, scoped per table number, so
-  refreshing the menu page doesn't lose the customer's cart, but a different
-  table starts fresh.
-- Role sessions (`AuthContext`) are a lightweight stand-in for Sanctum —
-  picking a role from the landing page "logs in" as the first staff member
-  with that role from the dummy data.
+---
+
+## Payment Workflow
+
+### Online Payment
+
+```
+Customer Payment
+        ↓
+Payment Gateway Callback
+        ↓
+Order Confirmed
+        ↓
+Kitchen Receives Order
+```
+
+### Pay Through Waiter
+
+```
+Customer Requests Waiter
+        ↓
+Waiter Confirms Payment
+        ↓
+Kitchen Receives Order
+```
+
+---
+
+## Real-Time Integration Plan
+
+Currently, order tracking uses polling with the mock API.
+
+The production version will replace polling with:
+
+- Laravel Reverb
+- Laravel Echo
+- WebSocket events
+
+Example event:
+
+```
+order.status.updated
+```
+
+This will allow instant updates between:
+
+- Customer screen
+- Waiter dashboard
+- Kitchen display
+
+---
+
+## Connecting Laravel API Backend
+
+The mock API layer is intentionally designed to match future Laravel API endpoints.
+
+Example endpoints:
+
+```
+GET    /api/menu/{table}
+
+POST   /api/orders
+
+POST   /api/payments/online
+
+POST   /api/payments/request-waiter
+
+POST   /api/payments/confirm
+
+PUT    /api/orders/{id}/status
+```
+
+Migration steps:
+
+1. Create Axios API client.
+2. Configure Laravel API base URL.
+3. Add Laravel Sanctum authentication.
+4. Replace mock API functions with Axios requests.
+5. Replace polling with Laravel Echo/Reverb events.
+
+Existing components will continue working because API responses maintain the same structure.
+
+---
+
+## Development Notes
+
+- Cart data is stored using `sessionStorage`.
+- Cart state is isolated by table number.
+- Language preference is stored in `localStorage`.
+- Authentication is currently simulated using role selection.
+- Production authentication will use Laravel Sanctum.
+
+---
+
+## Related Repository
+
+Backend API:
+
+```
+spice-api
+```
