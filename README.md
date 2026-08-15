@@ -9,7 +9,10 @@ This frontend is built as a standalone application that communicates with a plan
 ## Features
 
 ### Customer Experience
+<<<<<<< HEAD
 
+=======
+>>>>>>> 6d36695f7cb6d93cd6cdd6fe4cb05534e485def6
 - Scan table QR code to access digital menu
 - Browse categories and menu items
 - Add items to cart
@@ -18,7 +21,10 @@ This frontend is built as a standalone application that communicates with a plan
 - Support online payment and waiter payment requests
 
 ### Restaurant Management
+<<<<<<< HEAD
 
+=======
+>>>>>>> 6d36695f7cb6d93cd6cdd6fe4cb05534e485def6
 - Admin dashboard
 - Menu and category management
 - Table management
@@ -29,7 +35,10 @@ This frontend is built as a standalone application that communicates with a plan
 - Reports overview
 
 ### Staff Operations
+<<<<<<< HEAD
 
+=======
+>>>>>>> 6d36695f7cb6d93cd6cdd6fe4cb05534e485def6
 - Waiter dashboard for payment confirmation
 - Kitchen Display System (KDS)
 - Order status workflow:
@@ -47,7 +56,10 @@ Served
 ```
 
 ### Additional Features
+<<<<<<< HEAD
 
+=======
+>>>>>>> 6d36695f7cb6d93cd6cdd6fe4cb05534e485def6
 - English / Bengali language support
 - Responsive design
 - Role-based dashboards
